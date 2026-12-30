@@ -1852,20 +1852,19 @@ class IcsImportExportParser extends OsecBaseClass implements ImportExportParserI
                 if ($k === 'BYDAY') {
                     $v = [];
                     foreach ($exploded as $day) {
-                        // Handle intervals
+                        // Keep the ordinal (e.g. 2TU, -1FR), as in the recurrence rule above.
                         if (! ctype_alpha($day)) {
                             $matches = [];
                             preg_match(
-                                '/^(?<interval>-?[0-9]){0,1}(?<day>[a-zA-Z]{2})$/',
+                                '/^(?<nth>[-+]?[0-9]*)(?<day>[a-zA-Z]{2})$/',
                                 $day,
                                 $matches
                             );
-                            if (isset($matches['interval']) && is_int($matches['interval'])) {
-                                $v['INTERVAL'] = (int) $matches['interval'];
-                            }
-                            $v[] = ['DAY' => $matches['day']];
+                            $v[] = [
+                                $matches['nth'],
+                                'DAY' => $matches['day'],
+                            ];
                         } else {
-                            // No interval.
                             $v[] = ['DAY' => $day];
                         }
                     }
